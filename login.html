@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faça Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <button id="toggle-theme" aria-label="Alternar tema">🌙</button>
+  <div class="container">
+    <div class="form-box">
+      <div class="header">
+        <div class="icon">
+          <span class="material-symbols-outlined">school</span>
+        </div>
+        <h1>Bem-vindo de volta!</h1>
+        <p>Acesse sua conta para continuar gerenciando seus trabalhos.</p>
+      </div>
+
+      <form class="form" id="loginForm">
+        <div class="form-group">
+          <label for="email">Email Universitário</label>
+          <input type="email" id="email" name="email" placeholder="Digite seu e-mail" autocomplete="email" required />
+          <span class="error-message" id="emailError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Senha</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" name="password" placeholder="Digite sua senha" required />
+            <button type="button" class="toggle-password">
+              <span class="material-symbols-outlined">visibility_off</span>
+            </button>
+          </div>
+          <span class="error-message" id="passwordError"></span>
+        </div>
+
+        <div class="forgot-password">
+          <a href="#" id="forgotPasswordLink">Esqueceu sua senha?</a>
+        </div>
+
+        <span class="error-message" id="formError"></span>
+        <button type="submit" class="btn-primary">Fazer Login</button>
+      </form>
+
+      <div class="divider">
+        <div class="line"></div>
+        <span>ou</span>
+        <div class="line"></div>
+      </div>
+
+      <button type="button" class="btn-google">
+        <svg class="google-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.58 12.26c0-.84-.07-1.65-.2-2.43H12v4.65h6.05c-.27 1.46-1.02 2.75-2.19 3.58v2.67h3.85c1.87-1.73 2.87-4.81 2.87-8.47z"/>
+          <path fill="#34A853" d="M12 23c2.93 0 5.43-.98 7.23-2.65l-3.37-2.3c-.96.65-2.27 1.06-3.86 1.06-2.78 0-5.15-1.82-6.04-4.25H2v2.77C3.76 20.77 7.56 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.96 14.86c-.23-.67-.37-1.39-.37-2.13 0-.74.13-1.47.37-2.12L2 7.84C1.37 9.17 1 10.89 1 12.73s.37 3.56 1 4.89l3.96-2.76z"/>
+          <path fill="#EA4335" d="M12 5.89c1.68 0 3.09.58 4.14 1.58l3.16-3.06C17.43 2.68 14.93 1.46 12 1.46 7.55 1.46 3.76 3.7 2 6.84l3.96 2.77C6.85 7.18 9.22 5.89 12 5.89z"/>
+        </svg>
+        Login com Google
+      </button>
+
+      <p class="login-text">
+        Não tem uma conta?
+        <a href="index.html">Crie sua conta</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Toggle password visibility
+    const togglePassword = document.querySelector('.toggle-password');
+    const passwordInput = document.getElementById('password');
+    
+    if (togglePassword && passwordInput) {
+      togglePassword.addEventListener('click', () => {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        togglePassword.querySelector('span').textContent = type === 'password' ? 'visibility_off' : 'visibility';
+      });
+    }
+
+    // Form validation and login
+    const loginForm = document.getElementById('loginForm');
+    
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      // Clear previous errors
+      clearErrors();
+      
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      
+      let hasError = false;
+      
+      // Validate email
+      if (!email) {
+        showError('emailError', 'Email é obrigatório');
+        hasError = true;
+      } else if (!isValidEmail(email)) {
+        showError('emailError', 'Email inválido');
+        hasError = true;
+      }
+      
+      // Validate password
+      if (!password) {
+        showError('passwordError', 'Senha é obrigatória');
+        hasError = true;
+      }
+      
+      if (hasError) {
+        return;
+      }
+      
+      // Get accounts from localStorage
+      const accountsArray = JSON.parse(localStorage.getItem('accounts') || '[]');
+      
+      // Find account with matching email and password
+      const account = accountsArray.find(acc => acc.email === email && acc.password === password);
+      
+      if (!account) {
+        showError('formError', 'Email ou senha incorretos');
+        return;
+      }
+      
+      // Save current user email to localStorage for session management
+      localStorage.setItem('currentUserEmail', email);
+      
+      // Login successful - redirect to home with name
+      window.location.href = `home.html?name=${encodeURIComponent(account.name)}`;
+    });
+    
+    function showError(elementId, message) {
+      const errorElement = document.getElementById(elementId);
+      if (errorElement) {
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+      }
+    }
+    
+    function clearErrors() {
+      const errorElements = document.querySelectorAll('.error-message');
+      errorElements.forEach(el => {
+        el.textContent = '';
+        el.style.display = 'none';
+      });
+    }
+    
+    function isValidEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    }
+
+    // Forgot password link
+    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+    if (forgotPasswordLink) {
+      forgotPasswordLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        // TODO: Implementar página de recuperação de senha
+        alert('Funcionalidade de recuperação de senha em desenvolvimento.');
+      });
+    }
+
+    // Dark Mode Toggle
+    const themeButton = document.getElementById('toggle-theme');
+    const body = document.body;
+
+    // Verifica o tema salvo no localStorage
+    if (localStorage.getItem('theme') === 'dark') {
+      body.classList.add('dark-mode');
+      themeButton.textContent = '☀️';
+    }
+
+    // Alterna o tema
+    themeButton.addEventListener('click', () => {
+      body.classList.toggle('dark-mode');
+
+      if (body.classList.contains('dark-mode')) {
+        localStorage.setItem('theme', 'dark');
+        themeButton.textContent = '☀️';
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeButton.textContent = '🌙';
+      }
+    });
+  </script>
+</body>
+</html>

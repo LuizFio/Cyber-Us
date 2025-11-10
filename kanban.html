@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trabalhos da Faculdade - Kanban</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+  <link rel="stylesheet" href="kanban.css" />
+</head>
+<body>
+  <button id="toggle-theme" aria-label="Alternar tema">🌙</button>
+  <!-- Barra Lateral -->
+  <div class="sidebar-container" id="sidebarContainer">
+    <div class="overlay" id="overlay"></div>
+    <aside class="sidebar">
+      <div class="profile">
+        <div class="avatar">
+          <span class="material-icons-outlined">school</span>
+        </div>
+        <div class="user-info">
+          <h2 id="userName">Usuário</h2>
+          <p>Estudante</p>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <ul>
+          <li><a href="home.html" class="active"><span class="material-icons-outlined">home</span> Início</a></li>
+          <li><a href="kanban.html"><span class="material-icons-outlined">dashboard</span> Meus Quadros</a></li>
+          <li><a href="settings.html"><span class="material-icons-outlined">settings</span> Configurações</a></li>
+        </ul>
+      </nav>
+
+      <div class="logout">
+        <a href="login.html"><span class="material-icons-outlined">logout</span> Sair</a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="kanban-page-container">
+    <header class="kanban-header">
+      <button type="button" class="header-btn" id="menuToggle" aria-label="Abrir menu">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <h1 class="header-title">Trabalhos da Faculdade</h1>
+      <a href="settings.html" class="header-btn">
+        <span class="material-symbols-outlined">settings</span>
+      </a>
+    </header>
+
+    <main class="kanban-main">
+      <div class="kanban-board">
+        <div class="kanban-column">
+          <div class="column-header">
+            <div class="column-header-top">
+              <h2 class="column-title">Backlog (0)</h2>
+              <button class="btn-new-card" data-column="backlog">
+                <span class="material-symbols-outlined">add</span>
+                <span>Novo</span>
+              </button>
+            </div>
+          </div>
+          <div class="card-list">
+          </div>
+        </div>
+
+        <div class="kanban-column">
+          <div class="column-header">
+            <div class="column-header-top">
+              <h2 class="column-title">Em Andamento (0)</h2>
+              <button class="btn-new-card" data-column="em-andamento">
+                <span class="material-symbols-outlined">add</span>
+                <span>Novo</span>
+              </button>
+            </div>
+          </div>
+          <div class="card-list">
+          </div>
+        </div>
+
+        <div class="kanban-column">
+          <div class="column-header">
+            <div class="column-header-top">
+              <h2 class="column-title">Em Pausa (0)</h2>
+              <button class="btn-new-card" data-column="em-pausa">
+                <span class="material-symbols-outlined">add</span>
+                <span>Novo</span>
+              </button>
+            </div>
+          </div>
+          <div class="card-list">
+          </div>
+        </div>
+
+        <div class="kanban-column">
+          <div class="column-header">
+            <div class="column-header-top">
+              <h2 class="column-title">Finalizados (0)</h2>
+              <button class="btn-new-card" data-column="finalizados">
+                <span class="material-symbols-outlined">add</span>
+                <span>Novo</span>
+              </button>
+            </div>
+          </div>
+          <div class="card-list">
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal de Edição de Tarefa -->
+  <div class="task-modal-overlay" id="taskModal">
+    <div class="task-modal">
+      <div class="task-modal-header">
+        <button type="button" class="task-modal-back" id="closeTaskModal" aria-label="Voltar">
+          <span class="material-icons-sharp">arrow_back_ios_new</span>
+        </button>
+        <h2 id="taskModalTitle">Editar Tarefa</h2>
+        <button type="button" class="task-modal-delete" id="deleteTask" aria-label="Excluir tarefa" style="display: none;">
+          <span class="material-icons-sharp">delete</span>
+        </button>
+      </div>
+
+      <form id="taskForm">
+        <div class="form-group">
+          <label for="task-name">Nome da Tarefa</label>
+          <input type="text" id="task-name" name="task-name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="due-date">Data de Vencimento</label>
+          <input type="date" id="due-date" name="due-date">
+        </div>
+
+        <div class="form-group">
+          <label for="priority">Prioridade</label>
+          <select id="priority" name="priority">
+            <option value="Baixa">Baixa</option>
+            <option value="Média">Média</option>
+            <option value="Alta">Alta</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="tag">Tag</label>
+          <select id="tag" name="tag">
+            <option value="Apresentação">Apresentação</option>
+            <option value="Pesquisa">Pesquisa</option>
+            <option value="Estudo">Estudo</option>
+            <option value="Exercício">Exercício</option>
+          </select>
+        </div>
+
+        <button type="button" class="task-save-btn" id="saveTask">Salvar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebarContainer = document.getElementById('sidebarContainer');
+    const overlay = document.getElementById('overlay');
+
+    // Abrir/fechar menu ao clicar no botão
+    menuToggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      sidebarContainer.classList.toggle('active');
+    });
+
+    // Fechar menu ao clicar no overlay
+    overlay.addEventListener('click', () => {
+      sidebarContainer.classList.remove('active');
+    });
+
+    // Fechar menu ao pressionar ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sidebarContainer.classList.contains('active')) {
+        sidebarContainer.classList.remove('active');
+      }
+    });
+
+    // Carregar nome do usuário dinamicamente
+    function loadUserName() {
+      const currentUserEmail = localStorage.getItem('currentUserEmail');
+      
+      if (currentUserEmail) {
+        const accountsArray = JSON.parse(localStorage.getItem('accounts') || '[]');
+        const currentUser = accountsArray.find(acc => acc.email === currentUserEmail);
+        
+        if (currentUser) {
+          const userNameElement = document.getElementById('userName');
+          if (userNameElement) {
+            userNameElement.textContent = currentUser.name;
+          }
+        }
+      }
+    }
+
+    // Limpar sessão ao fazer logout
+    const logoutLink = document.querySelector('.logout a');
+    if (logoutLink) {
+      logoutLink.addEventListener('click', () => {
+        localStorage.removeItem('currentUserEmail');
+      });
+    }
+
+    // Carregar nome ao inicializar a página
+    loadUserName();
+
+    // Dark Mode Toggle
+    const themeButton = document.getElementById('toggle-theme');
+    const body = document.body;
+
+    // Verifica o tema salvo no localStorage
+    if (localStorage.getItem('theme') === 'dark') {
+      body.classList.add('dark-mode');
+      themeButton.textContent = '☀️';
+    }
+
+    // Alterna o tema
+    themeButton.addEventListener('click', () => {
+      body.classList.toggle('dark-mode');
+
+      if (body.classList.contains('dark-mode')) {
+        localStorage.setItem('theme', 'dark');
+        themeButton.textContent = '☀️';
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeButton.textContent = '🌙';
+      }
+    });
+
+    // ===== Drag and Drop =====
+    const cardLists = document.querySelectorAll('.card-list');
+    let wasDragged = false;
+
+    // Função para gerar ID único para cards
+    function generateCardId() {
+      return `card-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    }
+
+    // Função para obter o nome da coluna a partir do índice
+    function getColumnName(index) {
+      const columnNames = ['backlog', 'em-andamento', 'em-pausa', 'finalizados'];
+      return columnNames[index] || 'backlog';
+    }
+
+    // Função para obter o índice da coluna a partir do nome
+    function getColumnIndex(columnName) {
+      const columnMap = {
+        'backlog': 0,
+        'em-andamento': 1,
+        'em-pausa': 2,
+        'finalizados': 3
+      };
+      return columnMap[columnName] || 0;
+    }
+
+    // Função para salvar estado do Kanban no localStorage
+    function saveKanbanState() {
+      const columns = document.querySelectorAll('.kanban-column');
+      const kanbanData = [];
+      
+      columns.forEach((column, columnIndex) => {
+        const cardList = column.querySelector('.card-list');
+        const cards = cardList.querySelectorAll('.kanban-card');
+        
+        cards.forEach(card => {
+          const cardId = card.getAttribute('data-card-id') || generateCardId();
+          card.setAttribute('data-card-id', cardId);
+          
+          const cardContent = card.querySelector('.card-content');
+          const cardTitle = cardContent.querySelector('.card-title').textContent;
+          const cardText = cardContent.querySelector('.card-details .card-text').textContent;
+          const priorityText = cardContent.querySelector('.card-footer .card-text').textContent;
+          const tagElement = cardContent.querySelector('.card-tag');
+          
+          // Extrair prioridade
+          let priority = 'Baixa';
+          if (priorityText.includes('Alta')) priority = 'Alta';
+          else if (priorityText.includes('Média')) priority = 'Média';
+          
+          // Extrair tag
+          const tag = tagElement ? tagElement.textContent.trim() : 'Apresentação';
+          
+          // Extrair data de vencimento (se houver no card)
+          // Como não salvamos a data original, vamos tentar inferir ou deixar vazio
+          const dueDate = card.getAttribute('data-due-date') || '';
+          
+          kanbanData.push({
+            id: cardId,
+            taskName: cardTitle,
+            dueDate: dueDate,
+            priority: priority,
+            tag: tag,
+            column: getColumnName(columnIndex)
+          });
+        });
+      });
+      
+      localStorage.setItem('kanbanData', JSON.stringify(kanbanData));
+    }
+
+    // Função para carregar estado do Kanban do localStorage
+    function loadKanbanState() {
+      const savedData = localStorage.getItem('kanbanData');
+      if (!savedData) return;
+      
+      try {
+        const kanbanData = JSON.parse(savedData);
+        const columns = document.querySelectorAll('.kanban-column');
+        
+        kanbanData.forEach(cardData => {
+          const columnIndex = getColumnIndex(cardData.column);
+          const targetColumn = columns[columnIndex];
+          const cardList = targetColumn.querySelector('.card-list');
+          
+          // Criar o card
+          const card = document.createElement('div');
+          card.className = 'kanban-card';
+          card.draggable = true;
+          card.setAttribute('data-card-id', cardData.id);
+          if (cardData.dueDate) {
+            card.setAttribute('data-due-date', cardData.dueDate);
+          }
+          
+          // Adicionar classe de prioridade
+          if (cardData.priority === 'Alta') {
+            card.classList.add('card-priority-high');
+          } else if (cardData.priority === 'Média') {
+            card.classList.add('card-priority-medium');
+          }
+          
+          // Determinar classe de tag
+          let tagClass = 'tag-presentation';
+          if (cardData.tag === 'Pesquisa') tagClass = 'tag-research';
+          else if (cardData.tag === 'Estudo') tagClass = 'tag-study';
+          else if (cardData.tag === 'Exercício') tagClass = 'tag-exercise';
+          
+          // Determinar classe de texto de vencimento
+          const dueDateText = getDueDateText(cardData.dueDate);
+          let dueDateClass = '';
+          if (dueDateText.includes('hoje') || dueDateText.includes('amanhã') || dueDateText === 'Vencido') {
+            dueDateClass = 'card-text-due-soon';
+          }
+          
+          card.innerHTML = `
+            <div class="card-content">
+              <p class="card-title">${cardData.taskName}</p>
+              <div class="card-details">
+                <p class="card-text ${dueDateClass}">${dueDateText}</p>
+                <div class="card-footer">
+                  <p class="card-text">Prioridade ${cardData.priority}</p>
+                  <span class="card-tag ${tagClass}">${cardData.tag}</span>
+                </div>
+              </div>
+            </div>
+          `;
+          
+          // Adicionar event listeners
+          setupCardDragListeners(card);
+          card.addEventListener('click', (e) => {
+            if (!wasDragged && !card.classList.contains('dragging')) {
+              openTaskModal(card);
+            }
+          });
+          
+          // Adicionar o card à lista
+          cardList.appendChild(card);
+        });
+        
+        // Atualizar contadores
+        updateColumnCounters();
+      } catch (error) {
+        console.error('Erro ao carregar dados do Kanban:', error);
+      }
+    }
+
+    // Função para atualizar contadores das colunas
+    function updateColumnCounters() {
+      const columns = document.querySelectorAll('.kanban-column');
+      columns.forEach(column => {
+        const cardList = column.querySelector('.card-list');
+        const count = cardList.querySelectorAll('.kanban-card').length;
+        const titleElement = column.querySelector('.column-title');
+        const titleText = titleElement.textContent.split('(')[0].trim();
+        titleElement.textContent = `${titleText} (${count})`;
+      });
+    }
+
+    // Função para adicionar event listeners de drag aos cards
+    function setupCardDragListeners(card) {
+      card.addEventListener('dragstart', () => {
+        card.classList.add('dragging');
+        wasDragged = true;
+      });
+
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        cardLists.forEach(list => {
+          list.classList.remove('over');
+        });
+        setTimeout(() => {
+          wasDragged = false;
+        }, 100);
+        updateColumnCounters();
+        saveKanbanState(); // Salvar após mover card
+      });
+    }
+
+    // Carregar estado do Kanban ao inicializar a página
+    loadKanbanState();
+    
+    // Inicializar drag listeners para cards existentes (após carregar)
+    document.querySelectorAll('.kanban-card').forEach(card => {
+      setupCardDragListeners(card);
+    });
+
+    cardLists.forEach(cardList => {
+      cardList.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        cardList.classList.add('over');
+        
+        const dragging = document.querySelector('.kanban-card.dragging');
+        if (!dragging) return;
+
+        const afterElement = getDragAfterElement(cardList, e.clientY);
+        
+        if (!afterElement) {
+          cardList.appendChild(dragging);
+        } else {
+          cardList.insertBefore(dragging, afterElement);
+        }
+      });
+
+      cardList.addEventListener('dragleave', () => {
+        cardList.classList.remove('over');
+      });
+
+      cardList.addEventListener('drop', (e) => {
+        e.preventDefault();
+        cardList.classList.remove('over');
+        updateColumnCounters();
+        saveKanbanState(); // Salvar após soltar card
+      });
+    });
+
+    function getDragAfterElement(container, y) {
+      const elements = [...container.querySelectorAll('.kanban-card:not(.dragging)')];
+      
+      return elements.reduce((closest, child) => {
+        const box = child.getBoundingClientRect();
+        const offset = y - box.top - box.height / 2;
+        
+        if (offset < 0 && offset > closest.offset) {
+          return { offset, element: child };
+        } else {
+          return closest;
+        }
+      }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    // ===== Modal de Edição/Criação de Tarefa =====
+    const taskModal = document.getElementById('taskModal');
+    const closeTaskModal = document.getElementById('closeTaskModal');
+    const deleteTaskBtn = document.getElementById('deleteTask');
+    const saveTaskBtn = document.getElementById('saveTask');
+    const taskForm = document.getElementById('taskForm');
+    const taskModalTitle = document.getElementById('taskModalTitle');
+    let currentCard = null;
+    let currentColumn = null;
+    let isCreating = false;
+
+    // Abrir modal ao clicar em um card (mas não durante o drag)
+    document.addEventListener('click', (e) => {
+      const card = e.target.closest('.kanban-card');
+      if (card && !wasDragged && !card.classList.contains('dragging')) {
+        openTaskModal(card);
+      }
+    });
+
+    // Abrir modal ao clicar no botão "+ Novo"
+    const newCardButtons = document.querySelectorAll('.btn-new-card');
+    newCardButtons.forEach(button => {
+      button.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const column = button.getAttribute('data-column');
+        openTaskModalForNew(column);
+      });
+    });
+
+    function openTaskModalForNew(column) {
+      isCreating = true;
+      currentCard = null;
+      currentColumn = column;
+      
+      // Limpar formulário
+      document.getElementById('task-name').value = '';
+      document.getElementById('due-date').value = '';
+      document.getElementById('priority').value = 'Baixa';
+      document.getElementById('tag').value = 'Apresentação';
+      
+      // Atualizar título e botão de deletar
+      taskModalTitle.textContent = 'Nova Tarefa';
+      deleteTaskBtn.style.display = 'none';
+      
+      taskModal.classList.add('active');
+    }
+
+    function openTaskModal(card) {
+      isCreating = false;
+      currentCard = card;
+      
+      const cardContent = card.querySelector('.card-content');
+      const cardTitle = cardContent.querySelector('.card-title').textContent;
+      const cardText = cardContent.querySelector('.card-text').textContent;
+      const priorityText = cardContent.querySelector('.card-footer .card-text').textContent;
+      const tagElement = cardContent.querySelector('.card-tag');
+      
+      // Preencher o formulário com os dados do card
+      document.getElementById('task-name').value = cardTitle;
+      
+      // Extrair prioridade
+      let priority = 'Baixa';
+      if (priorityText.includes('Alta')) priority = 'Alta';
+      else if (priorityText.includes('Média')) priority = 'Média';
+      document.getElementById('priority').value = priority;
+      
+      // Extrair tag
+      if (tagElement) {
+        const tagText = tagElement.textContent.trim();
+        document.getElementById('tag').value = tagText;
+      }
+      
+      // Extrair data de vencimento do atributo data-due-date
+      const dueDate = card.getAttribute('data-due-date') || '';
+      document.getElementById('due-date').value = dueDate;
+      
+      // Atualizar título e botão de deletar
+      taskModalTitle.textContent = 'Editar Tarefa';
+      deleteTaskBtn.style.display = 'flex';
+      
+      taskModal.classList.add('active');
+    }
+
+    function closeTaskModalFunc() {
+      taskModal.classList.remove('active');
+      currentCard = null;
+      currentColumn = null;
+      isCreating = false;
+    }
+
+    // Fechar modal ao clicar no botão voltar
+    closeTaskModal.addEventListener('click', closeTaskModalFunc);
+
+    // Fechar modal ao clicar fora
+    taskModal.addEventListener('click', (e) => {
+      if (e.target === taskModal) {
+        closeTaskModalFunc();
+      }
+    });
+
+    // Fechar modal ao pressionar ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && taskModal.classList.contains('active')) {
+        closeTaskModalFunc();
+      }
+    });
+
+    // Função para calcular texto de vencimento
+    function getDueDateText(dueDate) {
+      if (!dueDate) return 'Sem data de vencimento';
+      
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const due = new Date(dueDate);
+      due.setHours(0, 0, 0, 0);
+      
+      const diffTime = due - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      if (diffDays < 0) {
+        return 'Vencido';
+      } else if (diffDays === 0) {
+        return 'Vence hoje';
+      } else if (diffDays === 1) {
+        return 'Vence amanhã';
+      } else if (diffDays <= 7) {
+        return `Vence em ${diffDays} dias`;
+      } else {
+        const weeks = Math.floor(diffDays / 7);
+        return `Vence em ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}`;
+      }
+    }
+
+    // Função para criar um novo card
+    function createNewCard(taskName, dueDate, priority, tag, columnName) {
+      const columnMap = {
+        'backlog': 0,
+        'em-andamento': 1,
+        'em-pausa': 2,
+        'finalizados': 3
+      };
+      
+      const columns = document.querySelectorAll('.kanban-column');
+      const targetColumn = columns[columnMap[columnName]];
+      const cardList = targetColumn.querySelector('.card-list');
+      
+      // Criar o card
+      const newCard = document.createElement('div');
+      const cardId = generateCardId();
+      newCard.className = 'kanban-card';
+      newCard.draggable = true;
+      newCard.setAttribute('data-card-id', cardId);
+      if (dueDate) {
+        newCard.setAttribute('data-due-date', dueDate);
+      }
+      
+      // Adicionar classe de prioridade
+      if (priority === 'Alta') {
+        newCard.classList.add('card-priority-high');
+      } else if (priority === 'Média') {
+        newCard.classList.add('card-priority-medium');
+      }
+      
+      // Determinar classe de tag
+      let tagClass = 'tag-presentation';
+      if (tag === 'Pesquisa') tagClass = 'tag-research';
+      else if (tag === 'Estudo') tagClass = 'tag-study';
+      else if (tag === 'Exercício') tagClass = 'tag-exercise';
+      
+      // Determinar classe de texto de vencimento
+      let dueDateText = getDueDateText(dueDate);
+      let dueDateClass = '';
+      if (dueDateText.includes('hoje') || dueDateText.includes('amanhã') || dueDateText === 'Vencido') {
+        dueDateClass = 'card-text-due-soon';
+      }
+      
+      newCard.innerHTML = `
+        <div class="card-content">
+          <p class="card-title">${taskName}</p>
+          <div class="card-details">
+            <p class="card-text ${dueDateClass}">${dueDateText}</p>
+            <div class="card-footer">
+              <p class="card-text">Prioridade ${priority}</p>
+              <span class="card-tag ${tagClass}">${tag}</span>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Adicionar event listeners de drag and drop e clique
+      setupCardDragListeners(newCard);
+      
+      // Adicionar event listener para abrir modal ao clicar
+      newCard.addEventListener('click', (e) => {
+        if (!wasDragged && !newCard.classList.contains('dragging')) {
+          openTaskModal(newCard);
+        }
+      });
+      
+      // Adicionar o card à lista
+      cardList.appendChild(newCard);
+      
+      // Atualizar contadores
+      updateColumnCounters();
+      
+      // Salvar estado
+      saveKanbanState();
+    }
+
+    // Salvar alterações ou criar nova tarefa
+    saveTaskBtn.addEventListener('click', () => {
+      const taskName = document.getElementById('task-name').value.trim();
+      if (!taskName) {
+        alert('Por favor, preencha o nome da tarefa.');
+        return;
+      }
+      
+      const dueDate = document.getElementById('due-date').value;
+      const priority = document.getElementById('priority').value;
+      const tag = document.getElementById('tag').value;
+      
+      if (isCreating && currentColumn) {
+        // Criar nova tarefa
+        createNewCard(taskName, dueDate, priority, tag, currentColumn);
+      } else if (currentCard) {
+        // Atualizar tarefa existente
+        const cardContent = currentCard.querySelector('.card-content');
+        cardContent.querySelector('.card-title').textContent = taskName;
+        
+        // Atualizar data de vencimento no atributo
+        if (dueDate) {
+          currentCard.setAttribute('data-due-date', dueDate);
+        } else {
+          currentCard.removeAttribute('data-due-date');
+        }
+        
+        // Atualizar data de vencimento
+        const dueDateText = getDueDateText(dueDate);
+        const cardTextElement = cardContent.querySelector('.card-details .card-text');
+        cardTextElement.textContent = dueDateText;
+        cardTextElement.className = 'card-text';
+        if (dueDateText.includes('hoje') || dueDateText.includes('amanhã') || dueDateText === 'Vencido') {
+          cardTextElement.classList.add('card-text-due-soon');
+        }
+        
+        // Atualizar prioridade
+        const priorityText = cardContent.querySelector('.card-footer .card-text');
+        priorityText.textContent = `Prioridade ${priority}`;
+        
+        // Atualizar tag
+        const tagElement = cardContent.querySelector('.card-tag');
+        if (tagElement) {
+          tagElement.textContent = tag;
+          // Atualizar classe da tag
+          tagElement.className = 'card-tag';
+          if (tag === 'Apresentação') tagElement.classList.add('tag-presentation');
+          else if (tag === 'Pesquisa') tagElement.classList.add('tag-research');
+          else if (tag === 'Estudo') tagElement.classList.add('tag-study');
+          else if (tag === 'Exercício') tagElement.classList.add('tag-exercise');
+        }
+        
+        // Atualizar classes de prioridade do card
+        currentCard.classList.remove('card-priority-high', 'card-priority-medium');
+        if (priority === 'Alta') {
+          currentCard.classList.add('card-priority-high');
+        } else if (priority === 'Média') {
+          currentCard.classList.add('card-priority-medium');
+        }
+        
+        // Salvar estado após editar
+        saveKanbanState();
+      }
+      
+      closeTaskModalFunc();
+    });
+
+    // Excluir tarefa
+    deleteTaskBtn.addEventListener('click', () => {
+      if (currentCard && confirm('Tem certeza que deseja excluir esta tarefa?')) {
+        currentCard.remove();
+        updateColumnCounters();
+        saveKanbanState(); // Salvar após deletar
+        closeTaskModalFunc();
+      }
+    });
+  </script>
+</body>
+</html>

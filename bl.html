@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu Lateral</title>
+
+  <!-- Fontes e ícones -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+
+  <link rel="stylesheet" href="bl.css">
+</head>
+<body>
+  <button id="toggle-theme" aria-label="Alternar tema">🌙</button>
+  <!-- Botão de menu hambúrguer -->
+  <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+    <span class="material-icons-outlined">menu</span>
+  </button>
+
+  <div class="sidebar-container" id="sidebarContainer">
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar">
+      <div class="profile">
+        <div class="avatar">
+          <span class="material-icons-outlined">school</span>
+        </div>
+        <div class="user-info">
+          <h2 id="userName">Carlos Silva</h2>
+          <p>Estudante</p>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <ul>
+          <li><a href="home.html" class="active"><span class="material-icons-outlined">home</span> Início</a></li>
+          <li><a href="kanban.html"><span class="material-icons-outlined">dashboard</span> Meus Quadros</a></li>
+          <li><a href="#"><span class="material-icons-outlined">calendar_today</span> Calendário</a></li>
+          <li><a href="settings.html"><span class="material-icons-outlined">settings</span> Configurações</a></li>
+        </ul>
+      </nav>
+
+      <div class="logout">
+        <a href="login.html" id="logoutLink"><span class="material-icons-outlined">logout</span> Sair</a>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebarContainer = document.getElementById('sidebarContainer');
+    const overlay = document.getElementById('overlay');
+
+    // Abrir/fechar menu ao clicar no botão
+    menuToggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      sidebarContainer.classList.toggle('active');
+    });
+
+    // Fechar menu ao clicar no overlay
+    overlay.addEventListener('click', () => {
+      sidebarContainer.classList.remove('active');
+    });
+
+    // Fechar menu ao pressionar ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sidebarContainer.classList.contains('active')) {
+        sidebarContainer.classList.remove('active');
+      }
+    });
+
+    // Carregar nome do usuário dinamicamente
+    function loadUserName() {
+      const currentUserEmail = localStorage.getItem('currentUserEmail');
+      
+      if (currentUserEmail) {
+        const accountsArray = JSON.parse(localStorage.getItem('accounts') || '[]');
+        const currentUser = accountsArray.find(acc => acc.email === currentUserEmail);
+        
+        if (currentUser) {
+          const userNameElement = document.getElementById('userName');
+          if (userNameElement) {
+            userNameElement.textContent = currentUser.name;
+          }
+        }
+      }
+    }
+
+    // Limpar sessão ao fazer logout
+    const logoutLink = document.getElementById('logoutLink');
+    if (logoutLink) {
+      logoutLink.addEventListener('click', () => {
+        localStorage.removeItem('currentUserEmail');
+      });
+    }
+
+    // Carregar nome ao inicializar a página
+    loadUserName();
+
+    // Dark Mode Toggle
+    const themeButton = document.getElementById('toggle-theme');
+    const body = document.body;
+
+    // Verifica o tema salvo no localStorage
+    if (localStorage.getItem('theme') === 'dark') {
+      body.classList.add('dark-mode');
+      themeButton.textContent = '☀️';
+    }
+
+    // Alterna o tema
+    themeButton.addEventListener('click', () => {
+      body.classList.toggle('dark-mode');
+
+      if (body.classList.contains('dark-mode')) {
+        localStorage.setItem('theme', 'dark');
+        themeButton.textContent = '☀️';
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeButton.textContent = '🌙';
+      }
+    });
+  </script>
+</body>
+</html>

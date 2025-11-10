@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configurações da Conta</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <button id="toggle-theme" aria-label="Alternar tema">🌙</button>
+  <div class="page-container">
+    <header class="header">
+      <a href="kanban.html" class="btn-back">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </a>
+      <h1>Configurações da Conta</h1>
+      <div style="width: 40px; height: 40px;"></div>
+    </header>
+
+    <main class="main-content">
+      <div class="content-wrapper">
+        <section class="profile-header">
+          <div class="avatar-container">
+            <div class="avatar">
+              <span class="material-symbols-outlined">person</span>
+            </div>
+          </div>
+          <div class="profile-info">
+            <p class="profile-name" id="profileName">Nome do Usuário</p>
+            <p class="profile-email" id="profileEmail">usuario@email.com</p>
+          </div>
+        </section>
+
+        <hr class="divider" />
+
+        <section class="form-section">
+          <h2>Informações Pessoais</h2>
+          <div class="form-group-container">
+            <label class="form-group">
+              <p class="form-label">Nome Completo</p>
+              <div class="input-wrapper">
+                <span class="material-symbols-outlined input-icon">person</span>
+                <input class="form-control" id="fullNameInput" value="Nome do Usuário" />
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <hr class="divider" />
+
+        <section class="form-section">
+          <h2>Alterar Senha</h2>
+          <div class="form-group-container">
+            <label class="form-group">
+              <p class="form-label">Senha Atual</p>
+              <div class="input-wrapper">
+                <span class="material-symbols-outlined input-icon">lock</span>
+                <input class="form-control" id="currentPassword" placeholder="Digite sua senha atual" type="password" />
+              </div>
+              <span class="error-message" id="currentPasswordError"></span>
+            </label>
+            <label class="form-group">
+              <p class="form-label">Nova Senha</p>
+              <div class="input-wrapper">
+                <span class="material-symbols-outlined input-icon">lock</span>
+                <input class="form-control" id="newPassword" placeholder="Digite sua nova senha" type="password" />
+              </div>
+              <span class="error-message" id="newPasswordError"></span>
+            </label>
+            <label class="form-group">
+              <p class="form-label">Confirmar Nova Senha</p>
+              <div class="input-wrapper">
+                <span class="material-symbols-outlined input-icon">lock</span>
+                <input class="form-control" id="confirmPassword" placeholder="Confirme sua nova senha" type="password" />
+              </div>
+              <span class="error-message" id="confirmPasswordError"></span>
+            </label>
+            <div class="success-message" id="successMessage" style="display: none;"></div>
+            <div class="error-message" id="generalError" style="display: none;"></div>
+          </div>
+        </section>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="saveButton">
+            <span>Salvar Alterações</span>
+          </button>
+          <a href="login.html" class="btn btn-danger" id="logoutButton">
+            <span>Sair</span>
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Carregar dados do usuário logado
+    function loadUserData() {
+      const currentUserEmail = localStorage.getItem('currentUserEmail');
+      
+      if (!currentUserEmail) {
+        // Se não houver usuário logado, redirecionar para login
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      // Buscar dados do usuário no localStorage
+      const accountsArray = JSON.parse(localStorage.getItem('accounts') || '[]');
+      const currentUser = accountsArray.find(acc => acc.email === currentUserEmail);
+      
+      if (!currentUser) {
+        // Se o usuário não for encontrado, redirecionar para login
+        localStorage.removeItem('currentUserEmail');
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      // Preencher os campos com os dados do usuário
+      document.getElementById('profileName').textContent = currentUser.name;
+      document.getElementById('profileEmail').textContent = currentUser.email;
+      document.getElementById('fullNameInput').value = currentUser.name;
+    }
+
+    // Função para mostrar mensagens de erro
+    function showError(elementId, message) {
+      const errorElement = document.getElementById(elementId);
+      if (errorElement) {
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+        errorElement.style.color = '#ef4444';
+        errorElement.style.fontSize = '0.875rem';
+        errorElement.style.marginTop = '0.25rem';
+      }
+    }
+
+    // Função para limpar mensagens de erro
+    function clearErrors() {
+      const errorElements = document.querySelectorAll('.error-message');
+      errorElements.forEach(el => {
+        el.textContent = '';
+        el.style.display = 'none';
+      });
+      const successMessage = document.getElementById('successMessage');
+      if (successMessage) {
+        successMessage.style.display = 'none';
+      }
+    }
+
+    // Função para mostrar mensagem de sucesso
+    function showSuccess(message) {
+      const successElement = document.getElementById('successMessage');
+      const generalError = document.getElementById('generalError');
+      
+      if (generalError) {
+        generalError.style.display = 'none';
+      }
+      
+      if (successElement) {
+        successElement.textContent = message;
+        successElement.style.display = 'block';
+        successElement.style.color = '#10b981';
+        successElement.style.backgroundColor = '#d1fae5';
+        successElement.style.padding = '0.75rem';
+        successElement.style.borderRadius = '0.5rem';
+        successElement.style.marginTop = '1rem';
+        successElement.style.fontSize = '0.875rem';
+      }
+    }
+
+    // Função para alterar senha
+    function changePassword() {
+      clearErrors();
+      
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      
+      let hasError = false;
+      
+      // Validações
+      if (!currentPassword) {
+        showError('currentPasswordError', 'Por favor, digite sua senha atual');
+        hasError = true;
+      }
+      
+      if (!newPassword) {
+        showError('newPasswordError', 'Por favor, digite sua nova senha');
+        hasError = true;
+      } else if (newPassword.length < 6) {
+        showError('newPasswordError', 'A nova senha deve ter no mínimo 6 caracteres');
+        hasError = true;
+      }
+      
+      if (!confirmPassword) {
+        showError('confirmPasswordError', 'Por favor, confirme sua nova senha');
+        hasError = true;
+      } else if (newPassword && confirmPassword !== newPassword) {
+        showError('confirmPasswordError', 'As senhas não coincidem');
+        hasError = true;
+      }
+      
+      if (hasError) {
+        return;
+      }
+      
+      // Verificar se a senha atual está correta
+      const currentUserEmail = localStorage.getItem('currentUserEmail');
+      const accountsArray = JSON.parse(localStorage.getItem('accounts') || '[]');
+      const currentUser = accountsArray.find(acc => acc.email === currentUserEmail);
+      
+      if (!currentUser) {
+        showError('generalError', 'Erro: usuário não encontrado. Por favor, faça login novamente.');
+        return;
+      }
+      
+      if (currentUser.password !== currentPassword) {
+        showError('currentPasswordError', 'Senha atual incorreta');
+        return;
+      }
+      
+      // Verificar se a nova senha é diferente da atual
+      if (currentPassword === newPassword) {
+        showError('newPasswordError', 'A nova senha deve ser diferente da senha atual');
+        return;
+      }
+      
+      // Atualizar a senha no localStorage
+      const userIndex = accountsArray.findIndex(acc => acc.email === currentUserEmail);
+      if (userIndex !== -1) {
+        accountsArray[userIndex].password = newPassword;
+        localStorage.setItem('accounts', JSON.stringify(accountsArray));
+        
+        // Limpar campos de senha
+        document.getElementById('currentPassword').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmPassword').value = '';
+        
+        // Mostrar mensagem de sucesso
+        showSuccess('Senha alterada com sucesso!');
+      } else {
+        showError('generalError', 'Erro ao atualizar a senha. Tente novamente.');
+      }
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      // Carregar dados do usuário ao carregar a página
+      loadUserData();
+      
+      // Botão de salvar alterações
+      const saveButton = document.getElementById('saveButton');
+      if (saveButton) {
+        saveButton.addEventListener('click', () => {
+          changePassword();
+        });
+      }
+      
+      // Botão de logout - limpar sessão
+      const logoutButton = document.getElementById('logoutButton');
+      if (logoutButton) {
+        logoutButton.addEventListener('click', () => {
+          localStorage.removeItem('currentUserEmail');
+        });
+      }
+    });
+
+    // Dark Mode Toggle
+    const themeButton = document.getElementById('toggle-theme');
+    const body = document.body;
+
+    // Verifica o tema salvo no localStorage
+    if (localStorage.getItem('theme') === 'dark') {
+      body.classList.add('dark-mode');
+      themeButton.textContent = '☀️';
+    }
+
+    // Alterna o tema
+    themeButton.addEventListener('click', () => {
+      body.classList.toggle('dark-mode');
+
+      if (body.classList.contains('dark-mode')) {
+        localStorage.setItem('theme', 'dark');
+        themeButton.textContent = '☀️';
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeButton.textContent = '🌙';
+      }
+    });
+  </script>
+</body>
+</html>

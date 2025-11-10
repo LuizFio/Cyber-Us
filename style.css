@@ -1,0 +1,308 @@
+:root {
+  --primary: #2b8cee;
+  --background-light: #f6f7f8;
+  --text-dark: #101922;
+  --gray-600: #4b5563;
+  --gray-400: #9ca3af;
+  --gray-300: #d1d5db;
+  --gray-100: #f3f4f6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  background-color: var(--background-light);
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Dark Mode */
+body.dark-mode {
+  background-color: #121212;
+  color: #f1f1f1;
+}
+
+body.dark-mode .form-box {
+  color: #f1f1f1;
+}
+
+body.dark-mode h1 {
+  color: #f1f1f1;
+}
+
+body.dark-mode p {
+  color: #b0b0b0;
+}
+
+body.dark-mode label {
+  color: #d0d0d0;
+}
+
+body.dark-mode input {
+  background-color: #1e1e1e;
+  border-color: #333;
+  color: #f1f1f1;
+}
+
+body.dark-mode input:focus {
+  background-color: #252525;
+}
+
+body.dark-mode .btn-google {
+  background-color: #1e1e1e;
+  border-color: #333;
+  color: #f1f1f1;
+}
+
+body.dark-mode .btn-google:hover {
+  background-color: #252525;
+}
+
+body.dark-mode .divider .line {
+  background-color: #333;
+}
+
+body.dark-mode .divider span {
+  color: #b0b0b0;
+}
+
+body.dark-mode .login-text {
+  color: #b0b0b0;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  padding: 1rem;
+}
+
+.form-box {
+  background: transparent;
+  text-align: center;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background-color: rgba(43, 140, 238, 0.2);
+  color: var(--primary);
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+h1 {
+  font-size: 1.875rem;
+  font-weight: 700;
+}
+
+p {
+  font-size: 1rem;
+  color: var(--gray-600);
+  margin-top: 0.5rem;
+}
+
+.form {
+  margin-top: 2rem;
+  text-align: left;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+input {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  margin-top: 0.25rem;
+  border: 1px solid var(--gray-300);
+  border-radius: 0.5rem;
+  background-color: #f9fafb;
+  font-size: 1rem;
+  color: #111827;
+}
+
+input:focus {
+  outline: 2px solid var(--primary);
+  border-color: var(--primary);
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--gray-400);
+  cursor: pointer;
+}
+
+.toggle-password:hover {
+  color: var(--gray-600);
+}
+
+.forgot-password {
+  text-align: right;
+  margin-bottom: 1rem;
+  margin-top: -0.5rem;
+}
+
+.forgot-password a {
+  color: var(--primary);
+  font-size: 0.875rem;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.forgot-password a:hover {
+  color: #1f7bdd;
+  text-decoration: underline;
+}
+
+.btn-primary {
+  width: 100%;
+  background-color: var(--primary);
+  color: white;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: #1f7bdd;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 1.5rem 0;
+}
+
+.divider .line {
+  flex-grow: 1;
+  height: 1px;
+  background-color: var(--gray-300);
+}
+
+.divider span {
+  margin: 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--gray-600);
+}
+
+.btn-google {
+  width: 100%;
+  border: 1px solid var(--gray-300);
+  background-color: var(--background-light);
+  color: #374151;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  transition: 0.2s;
+}
+
+.btn-google:hover {
+  background-color: var(--gray-100);
+}
+
+.google-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.login-text {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+  color: var(--gray-600);
+}
+
+.login-text a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-text a:hover {
+  color: #1f7bdd;
+}
+
+/* Error messages */
+.error-message {
+  display: none;
+  color: #ef4444;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
+input:invalid:not(:placeholder-shown) {
+  border-color: #ef4444;
+}
+
+input:invalid:not(:placeholder-shown):focus {
+  outline-color: #ef4444;
+  border-color: #ef4444;
+}
+
+/* Botão de Tema */
+#toggle-theme {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  padding: 8px 14px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  z-index: 1000;
+  transition: background-color 0.3s ease, transform 0.2s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+#toggle-theme:hover {
+  background-color: #1f7bdd;
+  transform: scale(1.05);
+}
+
+body.dark-mode #toggle-theme {
+  background-color: #2b8cee;
+}
+
+body.dark-mode #toggle-theme:hover {
+  background-color: #1f7bdd;
+}

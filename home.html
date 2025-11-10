@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bem-vindo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <link rel="stylesheet" href="home.css" />
+  <link rel="stylesheet" href="bl.css" />
+</head>
+<body>
+  <button id="toggle-theme" aria-label="Alternar tema">🌙</button>
+  <!-- Botão de menu hambúrguer -->
+  <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+    <span class="material-icons-outlined">menu</span>
+  </button>
+
+  <div class="sidebar-container" id="sidebarContainer">
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar">
+      <div class="profile">
+        <div class="avatar">
+          <span class="material-icons-outlined">school</span>
+        </div>
+        <div class="user-info">
+          <h2 id="userName">Usuário</h2>
+          <p>Estudante</p>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <ul>
+          <li><a href="home.html" class="active"><span class="material-icons-outlined">home</span> Início</a></li>
+          <li><a href="kanban.html"><span class="material-icons-outlined">dashboard</span> Meus Quadros</a></li>
+          <li><a href="#"><span class="material-icons-outlined">calendar_today</span> Calendário</a></li>
+          <li><a href="settings.html"><span class="material-icons-outlined">settings</span> Configurações</a></li>
+        </ul>
+      </nav>
+
+      <div class="logout">
+        <a href="login.html" id="logoutLink"><span class="material-icons-outlined">logout</span> Sair</a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="page-container">
+    <header class="header">
+      <a href="settings.html" class="profile-link">
+        <div class="profile">
+          <div class="avatar">
+            <span class="material-symbols-outlined">person</span>
+          </div>
+        </div>
+      </a>
+    </header>
+
+    <main class="main">
+      <div class="content-box">
+        <h1 id="welcome-message">Olá, Maria!</h1>
+        <div class="progress">
+          <p class="progress-label">Seu progresso esta semana:</p>
+          <p class="progress-value" id="boardsCount">0 quadros criados</p>
+        </div>
+        <p class="challenge">Pronto para um novo desafio?</p>
+
+        <div class="action">
+          <a href="kanban.html" class="btn-primary">
+            <span class="material-symbols-outlined">add</span>
+            <span>Criar Novo Quadro</span>
+          </a>
+          <p class="motivation">Mantenha o ritmo!</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer"></footer>
+  </div>
+
+  <script>
+    // Menu lateral
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebarContainer = document.getElementById('sidebarContainer');
+    const overlay = document.getElementById('overlay');
+
+    // Abrir/fechar menu ao clicar no botão
+    if (menuToggle) {
+      menuToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        sidebarContainer.classList.toggle('active');
+      });
+    }
+
+    // Fechar menu ao clicar no overlay
+    if (overlay) {
+      overlay.addEventListener('click', () => {
+        sidebarContainer.classList.remove('active');
+      });
+    }
+
+    // Fechar menu ao pressionar ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sidebarContainer.classList.contains('active')) {
+        sidebarContainer.classList.remove('active');
+      }
+    });
+
+    // Carregar nome do usuário dinamicamente
+    function loadUserName() {
+      const currentUserEmail = localStorage.getItem('currentUserEmail');
+      
+      if (currentUserEmail) {
+        const accountsArray = JSON.parse(localStorage.getItem('accounts') || '[]');
+        const currentUser = accountsArray.find(acc => acc.email === currentUserEmail);
+        
+        if (currentUser) {
+          const userNameElement = document.getElementById('userName');
+          if (userNameElement) {
+            userNameElement.textContent = currentUser.name;
+          }
+        }
+      }
+    }
+
+    // Limpar sessão ao fazer logout
+    const logoutLink = document.getElementById('logoutLink');
+    if (logoutLink) {
+      logoutLink.addEventListener('click', () => {
+        localStorage.removeItem('currentUserEmail');
+      });
+    }
+
+    // Função para contar quadros criados no Kanban
+    function updateBoardsCount() {
+      try {
+        const savedData = localStorage.getItem('kanbanData');
+        let boardsCount = 0;
+        
+        if (savedData) {
+          const kanbanData = JSON.parse(savedData);
+          boardsCount = kanbanData.length;
+        }
+        
+        const boardsCountElement = document.getElementById('boardsCount');
+        if (boardsCountElement) {
+          if (boardsCount === 0) {
+            boardsCountElement.textContent = '0 quadros criados';
+          } else if (boardsCount === 1) {
+            boardsCountElement.textContent = '1 quadro criado';
+          } else {
+            boardsCountElement.textContent = `${boardsCount} quadros criados`;
+          }
+        }
+      } catch (e) {
+        console.error("Erro ao contar quadros:", e);
+        const boardsCountElement = document.getElementById('boardsCount');
+        if (boardsCountElement) {
+          boardsCountElement.textContent = '0 quadros criados';
+        }
+      }
+    }
+
+    // Carregar nome e saudação
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUserName();
+      updateBoardsCount(); // Atualizar contador de quadros
+      
+      try {
+        const currentUserEmail = localStorage.getItem('currentUserEmail');
+        if (currentUserEmail) {
+          const accountsArray = JSON.parse(localStorage.getItem('accounts') || '[]');
+          const currentUser = accountsArray.find(acc => acc.email === currentUserEmail);
+          
+          if (currentUser) {
+            const primeiroNome = currentUser.name.split(' ')[0];
+            const welcomeElement = document.getElementById('welcome-message');
+            if (welcomeElement) {
+              welcomeElement.textContent = `Olá, ${primeiroNome}!`;
+            }
+          }
+        } else {
+          // Fallback para URL params se não houver usuário logado
+          const urlParams = new URLSearchParams(window.location.search);
+          const nomeCompleto = urlParams.get('name');
+          const welcomeElement = document.getElementById('welcome-message');
+          if (nomeCompleto) {
+            const primeiroNome = nomeCompleto.split(' ')[0];
+            welcomeElement.textContent = `Olá, ${primeiroNome}!`;
+          }
+        }
+      } catch (e) {
+        console.error("Erro ao personalizar a saudação:", e);
+      }
+    });
+
+    // Atualizar contador quando a página ganhar foco (quando o usuário voltar do Kanban)
+    window.addEventListener('focus', () => {
+      updateBoardsCount();
+    });
+
+    // Dark Mode Toggle
+    const themeButton = document.getElementById('toggle-theme');
+    const body = document.body;
+
+    // Verifica o tema salvo no localStorage
+    if (localStorage.getItem('theme') === 'dark') {
+      body.classList.add('dark-mode');
+      themeButton.textContent = '☀️';
+    }
+
+    // Alterna o tema
+    themeButton.addEventListener('click', () => {
+      body.classList.toggle('dark-mode');
+
+      if (body.classList.contains('dark-mode')) {
+        localStorage.setItem('theme', 'dark');
+        themeButton.textContent = '☀️';
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeButton.textContent = '🌙';
+      }
+    });
+  </script>
+</body>
+</html>
